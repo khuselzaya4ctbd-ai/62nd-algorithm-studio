@@ -1,0 +1,291 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'uranchimeg523g@moes.edu.mn';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCharacter(charId) {
+      return charId is string && charId in ['robot-ai', 'tutor-girl', 'robo-explorer', 'tea-maker'];
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat in ['linear', 'branching-complete', 'branching-incomplete', 'loop'];
+    }
+
+    function isValidSolvedIds(listVal) {
+      return listVal is list
+        && listVal.size() <= 100
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 64));
+    }
+
+    function isValidOptions(opts) {
+      return opts is list
+        && opts.size() == 4
+        && opts[0] is string && opts[0].size() >= 1 && opts[0].size() <= 180
+        && opts[1] is string && opts[1].size() >= 1 && opts[1].size() <= 180
+        && opts[2] is string && opts[2].size() >= 1 && opts[2].size() <= 180
+        && opts[3] is string && opts[3].size() >= 1 && opts[3].size() <= 180;
+    }
+
+    function isValidStudentProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'characterId',
+          'score',
+          'solvedIds',
+          'createdCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'characterId',
+          'score',
+          'solvedIds',
+          'createdCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && isValidCharacter(data.characterId)
+        && data.score is int && data.score >= 0 && data.score <= 100000
+        && isValidSolvedIds(data.solvedIds)
+        && data.createdCount is int && data.createdCount >= 0 && data.createdCount <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomProblem(data) {
+      return data.keys().hasAll([
+          'id',
+          'authorUid',
+          'authorName',
+          'authorCharacterId',
+          'category',
+          'title',
+          'prompt',
+          'options',
+          'correctIndex',
+          'explanation',
+          'points',
+          'isPublished',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'authorUid',
+          'authorName',
+          'authorCharacterId',
+          'category',
+          'title',
+          'prompt',
+          'options',
+          'correctIndex',
+          'explanation',
+          'points',
+          'isPublished',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && isValidCharacter(data.authorCharacterId)
+        && isValidCategory(data.category)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.prompt is string && data.prompt.size() >= 5 && data.prompt.size() <= 600
+        && isValidOptions(data.options)
+        && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 3
+        && data.explanation is string && data.explanation.size() >= 2 && data.explanation.size() <= 400
+        && data.points is int && data.points >= 5 && data.points <= 25
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClassroomReport(data) {
+      return data.keys().hasAll([
+          'id',
+          'uid',
+          'courseId',
+          'courseName',
+          'studentName',
+          'characterId',
+          'score',
+          'solvedCount',
+          'customCreatedCount',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'uid',
+          'courseId',
+          'courseName',
+          'studentName',
+          'characterId',
+          'score',
+          'solvedCount',
+          'customCreatedCount',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.uid)
+        && isValidId(data.courseId)
+        && data.courseName is string && data.courseName.size() >= 1 && data.courseName.size() <= 140
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80
+        && isValidCharacter(data.characterId)
+        && data.score is int && data.score >= 0 && data.score <= 100000
+        && data.solvedCount is int && data.solvedCount >= 0 && data.solvedCount <= 1000
+        && data.customCreatedCount is int && data.customCreatedCount >= 0 && data.customCreatedCount <= 1000
+        && data.note is string && data.note.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && isOwner(adminId);
+      allow list, write: if false;
+    }
+
+    match /studentProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidStudentProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidStudentProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'characterId',
+          'score',
+          'solvedIds',
+          'createdCount',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /customProblems/{problemId} {
+      allow get: if isSignedIn() && isValidId(problemId) && (existing().isPublished == true || existing().authorUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().isPublished == true || existing().authorUid == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(problemId)
+        && isValidCustomProblem(incoming())
+        && incoming().id == problemId
+        && incoming().authorUid == request.auth.uid
+        && incoming().isPublished == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(problemId)
+        && (existing().authorUid == request.auth.uid || isAdmin())
+        && isValidCustomProblem(incoming())
+        && incoming().id == existing().id
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authorName',
+          'authorCharacterId',
+          'category',
+          'title',
+          'prompt',
+          'options',
+          'correctIndex',
+          'explanation',
+          'points',
+          'isPublished',
+          'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidId(problemId)
+        && (existing().authorUid == request.auth.uid || isAdmin());
+    }
+
+    match /classroomReports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidClassroomReport(incoming())
+        && incoming().id == reportId
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(reportId)
+        && (existing().uid == request.auth.uid || isAdmin())
+        && isValidClassroomReport(incoming())
+        && incoming().id == existing().id
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'courseId',
+          'courseName',
+          'studentName',
+          'characterId',
+          'score',
+          'solvedCount',
+          'customCreatedCount',
+          'note',
+          'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidId(reportId)
+        && (existing().uid == request.auth.uid || isAdmin());
+    }
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Stores a student's chosen algorithm character, cumulative score, and solved problem IDs without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the student."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Student display name."
+        },
+        "characterId": {
+          "type": "string",
+          "enum": ["robot-ai", "tutor-girl", "robo-explorer", "tea-maker"],
+          "description": "Selected avatar character ID."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Total earned points across algorithm problems."
+        },
+        "solvedIds": {
+          "type": "array",
+          "description": "List of solved problem identifiers (max 100)."
+        },
+        "createdCount": {
+          "type": "integer",
+          "description": "Number of custom algorithm problems published by this student."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "characterId",
+        "score",
+        "solvedIds",
+        "createdCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomProblem": {
+      "title": "CustomProblem",
+      "description": "Algorithm practice problem authored by a student for other students to solve.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Document identifier."
+        },
+        "authorUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the student who authored the problem."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the author."
+        },
+        "authorCharacterId": {
+          "type": "string",
+          "enum": ["robot-ai", "tutor-girl", "robo-explorer", "tea-maker"],
+          "description": "Character ID of the author."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["linear", "branching-complete", "branching-incomplete", "loop"],
+          "description": "Algorithm category."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Short problem title."
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600,
+          "description": "Problem statement and scenario."
+        },
+        "options": {
+          "type": "array",
+          "description": "Four multiple-choice options."
+        },
+        "correctIndex": {
+          "type": "integer",
+          "description": "Zero-based index (0-3) of the correct option."
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400,
+          "description": "Step-by-step explanation shown after solving."
+        },
+        "points": {
+          "type": "integer",
+          "description": "Points awarded when solved (5-25)."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Visibility flag for peer solving."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "authorUid",
+        "authorName",
+        "authorCharacterId",
+        "category",
+        "title",
+        "prompt",
+        "options",
+        "correctIndex",
+        "explanation",
+        "points",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClassroomReport": {
+      "title": "ClassroomReport",
+      "description": "Student home study report associated with a Google Classroom course.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Report document ID."
+        },
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Student UID."
+        },
+        "courseId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Google Classroom course ID."
+        },
+        "courseName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Google Classroom course name."
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Student display name."
+        },
+        "characterId": {
+          "type": "string",
+          "enum": ["robot-ai", "tutor-girl", "robo-explorer", "tea-maker"],
+          "description": "Student chosen character."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Student score at submission time."
+        },
+        "solvedCount": {
+          "type": "integer",
+          "description": "Count of solved problems."
+        },
+        "customCreatedCount": {
+          "type": "integer",
+          "description": "Count of student-authored problems."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional note from the student."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "courseId",
+        "courseName",
+        "studentName",
+        "characterId",
+        "score",
+        "solvedCount",
+        "customCreatedCount",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit teacher/admin registry entry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/studentProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Owner-scoped student character selection, score, and solved problem tracking."
+    },
+    "/customProblems/{problemId}": {
+      "schema": { "$ref": "#/entities/CustomProblem" },
+      "description": "Published student-authored algorithm problems available for peer solving."
+    },
+    "/classroomReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ClassroomReport" },
+      "description": "Student home study activity logs linked to Google Classroom courses."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role records."
+    }
+  }
+}

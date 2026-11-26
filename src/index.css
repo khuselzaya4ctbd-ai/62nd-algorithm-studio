@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes flag-wave {
+  0%, 100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  50% {
+    transform: skewY(-5deg) scaleX(0.95);
+  }
+}
+
+@keyframes spark-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes ken-burns-ambient {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.018) translate3d(-0.4%, -0.3%, 0);
+  }
+}
+
+.animate-dash-flow {
+  animation: dash-flow 0.9s linear infinite;
+}
+
+.animate-flag-wave {
+  transform-origin: left center;
+  animation: flag-wave 1.8s ease-in-out infinite;
+}
+
+.animate-spark-pulse {
+  transform-origin: center;
+  animation: spark-pulse 1.4s ease-in-out infinite;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 3.2s ease-in-out infinite;
+}
+
+.animate-ken-burns {
+  animation: ken-burns-ambient 14s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dash-flow,
+  .animate-flag-wave,
+  .animate-spark-pulse,
+  .animate-float-gentle,
+  .animate-ken-burns {
+    animation: none !important;
+  }
+}

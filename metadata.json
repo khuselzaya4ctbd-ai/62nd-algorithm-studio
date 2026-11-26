@@ -1,0 +1,8 @@
+{
+  "name": "Remix Алгоритмын Хөдөлгөөнт Үзүүлэн",
+  "description": "Алгоритмын үйлдлийн дараалал болон роботын хөдөлгөөнийг харуулсан хөдөлгөөнт сургалтын үзүүлэн ба симулятор.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
